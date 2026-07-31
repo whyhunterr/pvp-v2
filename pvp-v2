@@ -1,0 +1,789 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local TextService = game:GetService("TextService")
+local LocalPlayer = Players.LocalPlayer
+
+local function getGuiParent()
+    if typeof(gethui) == "function" then return gethui() end
+    return LocalPlayer:WaitForChild("PlayerGui")
+end
+local gui = Instance.new("ScreenGui")
+gui.Name = "HunterPvpScript"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = getGuiParent()
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 645)
+frame.Position = UDim2.new(0.5, -140, 0, 40)
+frame.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
+local fs = Instance.new("UIStroke", frame)
+fs.Color = Color3.fromRGB(28, 28, 28)
+fs.Thickness = 1
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.new(1, 0, 0, 32)
+bar.BackgroundColor3 = Color3.fromRGB(13, 13, 13)
+bar.BorderSizePixel = 0
+bar.Parent = frame
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -70, 1, 0)
+titleLbl.Position = UDim2.new(0, 12, 0, 0)
+titleLbl.BackgroundTransparency = 1
+titleLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+titleLbl.Font = Enum.Font.Gotham
+titleLbl.TextSize = 13
+titleLbl.Text = "hunter's pvp script"
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.Parent = bar
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.new(0, 20, 0, 20)
+minimizeBtn.Position = UDim2.new(1, -50, 0.5, -10)
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+minimizeBtn.Text = "−"
+minimizeBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+minimizeBtn.Font = Enum.Font.Gotham
+minimizeBtn.TextSize = 14
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = bar
+Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(0, 4)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 20, 0, 20)
+closeBtn.Position = UDim2.new(1, -27, 0.5, -10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+closeBtn.Text = "x"
+closeBtn.TextColor3 = Color3.fromRGB(100, 100, 100)
+closeBtn.Font = Enum.Font.Gotham
+closeBtn.TextSize = 11
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = bar
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
+
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, 0, 1, -32)
+content.Position = UDim2.new(0, 0, 0, 32)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+local dashEnabled = false
+local dashLength = 85
+local dashConnection = nil
+local unbreakableEnabled = false
+local unbreakableConnection = nil
+local antiStunEnabled = false
+local antiStunConnection = nil
+local kaEnabled = false
+local kaConnection = nil
+local noClipEnabled = false
+local noClipConnection = nil
+
+local invisEnabled = false
+local walkSpeedEnabled = false
+local walkSpeedValue = 50
+local flightEnabled = false
+local flightSpeedValue = 50
+
+local guiBind = nil
+local dashBind = nil
+local unbreakableBind = nil
+local antiStunBind = nil
+local killAuraBind = nil
+local noClipBind = nil
+local invisBind = nil
+local walkSpeedBind = nil
+local flightBind = nil
+local rebinding = false
+local activeRebindLabel = nil
+
+local dashToggle = Instance.new("TextButton")
+dashToggle.Size = UDim2.new(1, -22, 0, 28)
+dashToggle.Position = UDim2.new(0, 11, 0, 8)
+dashToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+dashToggle.Text = "ENABLE LONG DASH"
+dashToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+dashToggle.Font = Enum.Font.Gotham
+dashToggle.TextSize = 14
+dashToggle.Parent = content
+Instance.new("UICorner", dashToggle).CornerRadius = UDim.new(0, 6)
+
+local strengthLabel = Instance.new("TextLabel")
+strengthLabel.Size = UDim2.new(1, -22, 0, 16)
+strengthLabel.Position = UDim2.new(0, 11, 0, 40)
+strengthLabel.BackgroundTransparency = 1
+strengthLabel.Text = "dash length"
+strengthLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+strengthLabel.Font = Enum.Font.Gotham
+strengthLabel.TextSize = 12
+strengthLabel.Parent = content
+
+local strengthBox = Instance.new("TextBox")
+strengthBox.Size = UDim2.new(1, -22, 0, 28)
+strengthBox.Position = UDim2.new(0, 11, 0, 58)
+strengthBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+strengthBox.Text = "85"
+strengthBox.TextColor3 = Color3.fromRGB(210, 210, 210)
+strengthBox.Font = Enum.Font.GothamBold
+strengthBox.TextSize = 16
+strengthBox.Parent = content
+Instance.new("UICorner", strengthBox).CornerRadius = UDim.new(0, 6)
+
+local unbreakableToggle = Instance.new("TextButton")
+unbreakableToggle.Size = UDim2.new(1, -22, 0, 28)
+unbreakableToggle.Position = UDim2.new(0, 11, 0, 92)
+unbreakableToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+unbreakableToggle.Text = "ENABLE UNBREAKABLE"
+unbreakableToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+unbreakableToggle.Font = Enum.Font.Gotham
+unbreakableToggle.TextSize = 14
+unbreakableToggle.Parent = content
+Instance.new("UICorner", unbreakableToggle).CornerRadius = UDim.new(0, 6)
+
+local antiStunToggle = Instance.new("TextButton")
+antiStunToggle.Size = UDim2.new(1, -22, 0, 28)
+antiStunToggle.Position = UDim2.new(0, 11, 0, 126)
+antiStunToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+antiStunToggle.Text = "ENABLE ANTI STUN"
+antiStunToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+antiStunToggle.Font = Enum.Font.Gotham
+antiStunToggle.TextSize = 14
+antiStunToggle.Parent = content
+Instance.new("UICorner", antiStunToggle).CornerRadius = UDim.new(0, 6)
+
+local killAuraToggle = Instance.new("TextButton")
+killAuraToggle.Size = UDim2.new(1, -22, 0, 28)
+killAuraToggle.Position = UDim2.new(0, 11, 0, 160)
+killAuraToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+killAuraToggle.Text = "ENABLE KILL AURA"
+killAuraToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+killAuraToggle.Font = Enum.Font.Gotham
+killAuraToggle.TextSize = 14
+killAuraToggle.Parent = content
+Instance.new("UICorner", killAuraToggle).CornerRadius = UDim.new(0, 6)
+
+local noClipToggle = Instance.new("TextButton")
+noClipToggle.Size = UDim2.new(1, -22, 0, 28)
+noClipToggle.Position = UDim2.new(0, 11, 0, 194)
+noClipToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+noClipToggle.Text = "ENABLE NO-CLIP"
+noClipToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+noClipToggle.Font = Enum.Font.Gotham
+noClipToggle.TextSize = 14
+noClipToggle.Parent = content
+Instance.new("UICorner", noClipToggle).CornerRadius = UDim.new(0, 6)
+
+local invisToggle = Instance.new("TextButton")
+invisToggle.Size = UDim2.new(1, -22, 0, 28)
+invisToggle.Position = UDim2.new(0, 11, 0, 228)
+invisToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+invisToggle.Text = "ENABLE INVISIBILITY"
+invisToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+invisToggle.Font = Enum.Font.Gotham
+invisToggle.TextSize = 14
+invisToggle.Parent = content
+Instance.new("UICorner", invisToggle).CornerRadius = UDim.new(0, 6)
+
+local walkSpeedToggle = Instance.new("TextButton")
+walkSpeedToggle.Size = UDim2.new(1, -22, 0, 28)
+walkSpeedToggle.Position = UDim2.new(0, 11, 0, 262)
+walkSpeedToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+walkSpeedToggle.Text = "ENABLE WALKSPEED"
+walkSpeedToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+walkSpeedToggle.Font = Enum.Font.Gotham
+walkSpeedToggle.TextSize = 14
+walkSpeedToggle.Parent = content
+Instance.new("UICorner", walkSpeedToggle).CornerRadius = UDim.new(0, 6)
+
+local walkSpeedControl = Instance.new("Frame")
+walkSpeedControl.Size = UDim2.new(1, -22, 0, 26)
+walkSpeedControl.Position = UDim2.new(0, 11, 0, 294)
+walkSpeedControl.BackgroundTransparency = 1
+walkSpeedControl.Parent = content
+
+local walkMinus = Instance.new("TextButton")
+walkMinus.Size = UDim2.new(0, 30, 1, 0)
+walkMinus.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+walkMinus.Text = "-"
+walkMinus.TextColor3 = Color3.fromRGB(210, 210, 210)
+walkMinus.Font = Enum.Font.GothamBold
+walkMinus.TextSize = 18
+walkMinus.Parent = walkSpeedControl
+Instance.new("UICorner", walkMinus).CornerRadius = UDim.new(0, 4)
+
+local walkSpeedBox = Instance.new("TextBox")
+walkSpeedBox.Size = UDim2.new(1, -70, 1, 0)
+walkSpeedBox.Position = UDim2.new(0, 35, 0, 0)
+walkSpeedBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+walkSpeedBox.Text = "50"
+walkSpeedBox.TextColor3 = Color3.fromRGB(210, 210, 210)
+walkSpeedBox.Font = Enum.Font.GothamBold
+walkSpeedBox.TextSize = 14
+walkSpeedBox.Parent = walkSpeedControl
+Instance.new("UICorner", walkSpeedBox).CornerRadius = UDim.new(0, 4)
+
+local walkPlus = Instance.new("TextButton")
+walkPlus.Size = UDim2.new(0, 30, 1, 0)
+walkPlus.Position = UDim2.new(1, -30, 0, 0)
+walkPlus.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+walkPlus.Text = "+"
+walkPlus.TextColor3 = Color3.fromRGB(210, 210, 210)
+walkPlus.Font = Enum.Font.GothamBold
+walkPlus.TextSize = 18
+walkPlus.Parent = walkSpeedControl
+Instance.new("UICorner", walkPlus).CornerRadius = UDim.new(0, 4)
+
+local flightToggle = Instance.new("TextButton")
+flightToggle.Size = UDim2.new(1, -22, 0, 28)
+flightToggle.Position = UDim2.new(0, 11, 0, 328)
+flightToggle.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+flightToggle.Text = "ENABLE FLIGHT"
+flightToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+flightToggle.Font = Enum.Font.Gotham
+flightToggle.TextSize = 14
+flightToggle.Parent = content
+Instance.new("UICorner", flightToggle).CornerRadius = UDim.new(0, 6)
+
+local flightControl = Instance.new("Frame")
+flightControl.Size = UDim2.new(1, -22, 0, 26)
+flightControl.Position = UDim2.new(0, 11, 0, 360)
+flightControl.BackgroundTransparency = 1
+flightControl.Parent = content
+
+local flightMinus = Instance.new("TextButton")
+flightMinus.Size = UDim2.new(0, 30, 1, 0)
+flightMinus.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+flightMinus.Text = "-"
+flightMinus.TextColor3 = Color3.fromRGB(210, 210, 210)
+flightMinus.Font = Enum.Font.GothamBold
+flightMinus.TextSize = 18
+flightMinus.Parent = flightControl
+Instance.new("UICorner", flightMinus).CornerRadius = UDim.new(0, 4)
+
+local flightSpeedBox = Instance.new("TextBox")
+flightSpeedBox.Size = UDim2.new(1, -70, 1, 0)
+flightSpeedBox.Position = UDim2.new(0, 35, 0, 0)
+flightSpeedBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+flightSpeedBox.Text = "50"
+flightSpeedBox.TextColor3 = Color3.fromRGB(210, 210, 210)
+flightSpeedBox.Font = Enum.Font.GothamBold
+flightSpeedBox.TextSize = 14
+flightSpeedBox.Parent = flightControl
+Instance.new("UICorner", flightSpeedBox).CornerRadius = UDim.new(0, 4)
+
+local flightPlus = Instance.new("TextButton")
+flightPlus.Size = UDim2.new(0, 30, 1, 0)
+flightPlus.Position = UDim2.new(1, -30, 0, 0)
+flightPlus.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+flightPlus.Text = "+"
+flightPlus.TextColor3 = Color3.fromRGB(210, 210, 210)
+flightPlus.Font = Enum.Font.GothamBold
+flightPlus.TextSize = 18
+flightPlus.Parent = flightControl
+Instance.new("UICorner", flightPlus).CornerRadius = UDim.new(0, 4)
+
+local keybindsHeader = Instance.new("TextLabel")
+keybindsHeader.Size = UDim2.new(1, -22, 0, 18)
+keybindsHeader.Position = UDim2.new(0, 11, 0, 400)
+keybindsHeader.BackgroundTransparency = 1
+keybindsHeader.Text = "keybinds (click to change; backspace=unbound)"
+keybindsHeader.TextColor3 = Color3.fromRGB(220, 220, 220)
+keybindsHeader.Font = Enum.Font.GothamBold
+keybindsHeader.TextSize = 12
+keybindsHeader.TextXAlignment = Enum.TextXAlignment.Left
+keybindsHeader.Parent = content
+
+local headerBounds = TextService:GetTextSize(keybindsHeader.Text, keybindsHeader.TextSize, keybindsHeader.Font, Vector2.new(10000, 10000))
+local keybindsUnderline = Instance.new("Frame")
+keybindsUnderline.Size = UDim2.new(0, headerBounds.X, 0, 1)
+keybindsUnderline.Position = UDim2.new(0, 11, 0, 420)
+keybindsUnderline.BackgroundColor3 = Color3.fromRGB(110, 110, 110)
+keybindsUnderline.BorderSizePixel = 0
+keybindsUnderline.Parent = content
+
+local function createKeybindLabel(yPos, displayName)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -22, 0, 18)
+    lbl.Position = UDim2.new(0, 11, 0, yPos)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = Color3.fromRGB(160, 160, 160)
+    lbl.Font = Enum.Font.Gotham
+    lbl.TextSize = 11
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = content
+    local baseText = displayName .. " bind: "
+    lbl.Text = baseText .. "unbound"
+    lbl:SetAttribute("baseText", baseText)
+    lbl.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            rebinding = true
+            activeRebindLabel = lbl
+            lbl.Text = baseText .. "press any key..."
+        end
+    end)
+    return lbl
+end
+
+local guiKeyLabel = createKeybindLabel(425, "toggle gui visibility")
+local dashKeyLabel = createKeybindLabel(444, "long dash")
+local unbreakableKeyLabel = createKeybindLabel(463, "unbreakable")
+local antiStunKeyLabel = createKeybindLabel(482, "anti stun")
+local killAuraKeyLabel = createKeybindLabel(501, "kill aura")
+local noClipKeyLabel = createKeybindLabel(520, "no-clip")
+local invisKeyLabel = createKeybindLabel(539, "invisibility")
+local walkSpeedKeyLabel = createKeybindLabel(558, "walkspeed")
+local flightKeyLabel = createKeybindLabel(577, "flight")
+
+local function toggleDash()
+    dashEnabled = not dashEnabled
+    if dashEnabled then
+        dashToggle.Text = "DISABLE LONG DASH"
+        dashToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        if dashConnection then task.cancel(dashConnection) end
+        dashConnection = task.spawn(function()
+            while dashEnabled do
+                task.wait(0.1)
+                local character = LocalPlayer.Character
+                if character then
+                    character:SetAttribute("DashLength", dashLength)
+                    character:SetAttribute("DashLengthAir", dashLength)
+                end
+            end
+        end)
+    else
+        dashToggle.Text = "ENABLE LONG DASH"
+        dashToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if dashConnection then task.cancel(dashConnection) dashConnection = nil end
+        local character = LocalPlayer.Character
+        if character then
+            character:SetAttribute("DashLength", 1)
+            character:SetAttribute("DashLengthAir", 1)
+        end
+    end
+end
+
+local function applyUnbreakable()
+    if unbreakableEnabled and LocalPlayer.Character then
+        LocalPlayer.Character:SetAttribute("Unbreakable", true)
+        LocalPlayer.Character:SetAttribute("UnbreakableAll", true)
+    end
+end
+
+local function toggleUnbreakable()
+    unbreakableEnabled = not unbreakableEnabled
+    if unbreakableEnabled then
+        unbreakableToggle.Text = "DISABLE UNBREAKABLE"
+        unbreakableToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        applyUnbreakable()
+        if not unbreakableConnection then
+            unbreakableConnection = LocalPlayer.CharacterAdded:Connect(applyUnbreakable)
+        end
+    else
+        unbreakableToggle.Text = "ENABLE UNBREAKABLE"
+        unbreakableToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if LocalPlayer.Character then
+            LocalPlayer.Character:SetAttribute("Unbreakable", false)
+            LocalPlayer.Character:SetAttribute("UnbreakableAll", false)
+        end
+    end
+end
+
+local function toggleAntiStun()
+    antiStunEnabled = not antiStunEnabled
+    if antiStunEnabled then
+        antiStunToggle.Text = "DISABLE ANTI STUN"
+        antiStunToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        if antiStunConnection then task.cancel(antiStunConnection) end
+        antiStunConnection = task.spawn(function()
+            while antiStunEnabled do
+                task.wait(0.1)
+                local char = LocalPlayer.Character
+                if char then
+                    local folder = char:FindFirstChild("AntiMover")
+                    if not folder then
+                        folder = Instance.new("Folder")
+                        folder.Name = "AntiMover"
+                        folder.Parent = char
+                    end
+                end
+            end
+        end)
+    else
+        antiStunToggle.Text = "ENABLE ANTI STUN"
+        antiStunToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if antiStunConnection then task.cancel(antiStunConnection) antiStunConnection = nil end
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("AntiMover") then char.AntiMover:Destroy() end
+    end
+end
+
+local RegisterHit, RegisterAttack
+task.spawn(function()
+    pcall(function()
+        local net = ReplicatedStorage:WaitForChild("Modules", 10):WaitForChild("Net", 10)
+        RegisterHit = net["RE/RegisterHit"]
+        RegisterAttack = net["RE/RegisterAttack"]
+    end)
+end)
+
+local function getTargets()
+    local myChar = LocalPlayer.Character
+    local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if not myHRP then return {} end
+    local targets = {}
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr == LocalPlayer then continue end
+        local char = plr.Character
+        if char then
+            local hum = char:FindFirstChild("Humanoid")
+            local hrp = char:FindFirstChild("HumanoidRootPart")
+            if hum and hrp and hum.Health > 0 and (hrp.Position - myHRP.Position).Magnitude <= 2000 then
+                table.insert(targets, char)
+            end
+        end
+    end
+    local enemiesFolder = Workspace:FindFirstChild("Enemies")
+    if enemiesFolder then
+        for _, npc in pairs(enemiesFolder:GetChildren()) do
+            local hum = npc:FindFirstChild("Humanoid")
+            local hrp = npc:FindFirstChild("HumanoidRootPart")
+            if hum and hrp and hum.Health > 0 and (hrp.Position - myHRP.Position).Magnitude <= 2000 then
+                table.insert(targets, npc)
+            end
+        end
+    end
+    return targets
+end
+
+local function attackTargets(targets)
+    if not RegisterHit or not RegisterAttack or #targets == 0 then return end
+    pcall(function()
+        local all = {}
+        for _, c in pairs(targets) do
+            local head = c:FindFirstChild("Head") or c:FindFirstChildWhichIsA("BasePart")
+            if head then table.insert(all, {c, head}) end
+        end
+        if #all == 0 then return end
+        RegisterAttack:FireServer(0)
+        RegisterHit:FireServer(all[1][2], all)
+    end)
+end
+
+local function toggleKillAura()
+    kaEnabled = not kaEnabled
+    if kaEnabled then
+        killAuraToggle.Text = "DISABLE KILL AURA"
+        killAuraToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        if kaConnection then task.cancel(kaConnection) end
+        kaConnection = task.spawn(function()
+            while kaEnabled do
+                task.wait(0.001)
+                attackTargets(getTargets())
+            end
+        end)
+    else
+        killAuraToggle.Text = "ENABLE KILL AURA"
+        killAuraToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if kaConnection then task.cancel(kaConnection) end
+        kaConnection = nil
+    end
+end
+
+local function toggleNoClip()
+    noClipEnabled = not noClipEnabled
+    if noClipEnabled then
+        noClipToggle.Text = "DISABLE NO-CLIP"
+        noClipToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        if noClipConnection then noClipConnection:Disconnect() end
+        noClipConnection = RunService.Stepped:Connect(function()
+            local char = LocalPlayer.Character
+            if char then
+                for _, part in pairs(char:GetDescendants()) do
+                    if part:IsA("BasePart") and part.CanCollide then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        noClipToggle.Text = "ENABLE NO-CLIP"
+        noClipToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if noClipConnection then noClipConnection:Disconnect() noClipConnection = nil end
+        local char = LocalPlayer.Character
+        if char then
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end
+end
+
+local function makeInvisible(char)
+    if not char then return end
+    for _, obj in pairs(char:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            obj.Transparency = 1
+        elseif obj:IsA("Decal") or obj:IsA("Texture") then
+            obj.Transparency = 1
+        elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Fire") or obj:IsA("Smoke") then
+            obj.Enabled = false
+        end
+    end
+end
+
+local function restoreVisibility(char)
+    if not char then return end
+    local bodyParts = {
+        "Head", "UpperTorso", "LowerTorso", "Torso",
+        "LeftUpperArm", "LeftLowerArm", "LeftHand", "Left Arm",
+        "RightUpperArm", "RightLowerArm", "RightHand", "Right Arm",
+        "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "Left Leg",
+        "RightUpperLeg", "RightLowerLeg", "RightFoot", "Right Leg"
+    }
+    for _, name in ipairs(bodyParts) do
+        local part = char:FindFirstChild(name)
+        if part and part:IsA("BasePart") then
+            part.Transparency = 0
+        end
+    end
+    local head = char:FindFirstChild("Head")
+    if head then
+        for _, obj in pairs(head:GetChildren()) do
+            if obj:IsA("Decal") or obj:IsA("Texture") then
+                obj.Transparency = 0
+            end
+        end
+    end
+end
+
+local function toggleInvis()
+    invisEnabled = not invisEnabled
+    if invisEnabled then
+        invisToggle.Text = "DISABLE INVISIBILITY"
+        invisToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+        if LocalPlayer.Character then
+            makeInvisible(LocalPlayer.Character)
+        end
+    else
+        invisToggle.Text = "ENABLE INVISIBILITY"
+        invisToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        if LocalPlayer.Character then
+            restoreVisibility(LocalPlayer.Character)
+        end
+    end
+end
+
+local function toggleWalkSpeed()
+    walkSpeedEnabled = not walkSpeedEnabled
+    if walkSpeedEnabled then
+        walkSpeedToggle.Text = "DISABLE WALKSPEED"
+        walkSpeedToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+    else
+        walkSpeedToggle.Text = "ENABLE WALKSPEED"
+        walkSpeedToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+        local char = LocalPlayer.Character
+        if char then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum then hum.WalkSpeed = 16 end
+        end
+    end
+end
+
+local function toggleFlight()
+    flightEnabled = not flightEnabled
+    if flightEnabled then
+        flightToggle.Text = "DISABLE FLIGHT"
+        flightToggle.TextColor3 = Color3.fromRGB(255, 100, 100)
+    else
+        flightToggle.Text = "ENABLE FLIGHT"
+        flightToggle.TextColor3 = Color3.fromRGB(210, 210, 210)
+    end
+end
+
+dashToggle.MouseButton1Click:Connect(toggleDash)
+unbreakableToggle.MouseButton1Click:Connect(toggleUnbreakable)
+antiStunToggle.MouseButton1Click:Connect(toggleAntiStun)
+killAuraToggle.MouseButton1Click:Connect(toggleKillAura)
+noClipToggle.MouseButton1Click:Connect(toggleNoClip)
+invisToggle.MouseButton1Click:Connect(toggleInvis)
+walkSpeedToggle.MouseButton1Click:Connect(toggleWalkSpeed)
+flightToggle.MouseButton1Click:Connect(toggleFlight)
+
+walkMinus.MouseButton1Click:Connect(function()
+    walkSpeedValue = math.clamp(walkSpeedValue - 5, 1, 1000)
+    walkSpeedBox.Text = tostring(walkSpeedValue)
+end)
+walkPlus.MouseButton1Click:Connect(function()
+    walkSpeedValue = math.clamp(walkSpeedValue + 5, 1, 1000)
+    walkSpeedBox.Text = tostring(walkSpeedValue)
+end)
+walkSpeedBox.FocusLost:Connect(function()
+    local num = tonumber(walkSpeedBox.Text)
+    if num then walkSpeedValue = math.clamp(num, 1, 1000) end
+    walkSpeedBox.Text = tostring(walkSpeedValue)
+end)
+
+flightMinus.MouseButton1Click:Connect(function()
+    flightSpeedValue = math.clamp(flightSpeedValue - 5, 1, 1000)
+    flightSpeedBox.Text = tostring(flightSpeedValue)
+end)
+flightPlus.MouseButton1Click:Connect(function()
+    flightSpeedValue = math.clamp(flightSpeedValue + 5, 1, 1000)
+    flightSpeedBox.Text = tostring(flightSpeedValue)
+end)
+flightSpeedBox.FocusLost:Connect(function()
+    local num = tonumber(flightSpeedBox.Text)
+    if num then flightSpeedValue = math.clamp(num, 1, 1000) end
+    flightSpeedBox.Text = tostring(flightSpeedValue)
+end)
+
+strengthBox.FocusLost:Connect(function()
+    local num = tonumber(strengthBox.Text)
+    if num then dashLength = math.clamp(num, 1, 500) end
+    strengthBox.Text = tostring(dashLength)
+end)
+
+RunService.RenderStepped:Connect(function()
+    if walkSpeedEnabled then
+        local char = LocalPlayer.Character
+        if char then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum then
+                hum.WalkSpeed = walkSpeedValue
+            end
+        end
+    end
+end)
+
+RunService.Heartbeat:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if invisEnabled then
+        makeInvisible(char)
+    end
+    if flightEnabled and hrp and hum then
+        hum.PlatformStand = true
+        local cam = Workspace.CurrentCamera
+        local dir = Vector3.zero
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir = dir + cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir = dir - cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir = dir - cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir = dir + cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir = dir + Vector3.new(0, 1, 0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.C) then
+            dir = dir + Vector3.new(0, -1, 0)
+        end
+        if dir.Magnitude > 0 then
+            hrp.AssemblyLinearVelocity = dir.Unit * flightSpeedValue
+        else
+            hrp.AssemblyLinearVelocity = Vector3.zero
+        end
+    else
+        if hum then
+            hum.PlatformStand = false
+        end
+    end
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(char)
+    task.wait(0.5)
+    if invisEnabled then makeInvisible(char) end
+    if unbreakableEnabled then applyUnbreakable() end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if rebinding and activeRebindLabel then
+        if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+        local baseText = activeRebindLabel:GetAttribute("baseText") or "bind: "
+        if input.KeyCode == Enum.KeyCode.Backspace then
+            if activeRebindLabel == guiKeyLabel then guiBind = nil
+            elseif activeRebindLabel == dashKeyLabel then dashBind = nil
+            elseif activeRebindLabel == unbreakableKeyLabel then unbreakableBind = nil
+            elseif activeRebindLabel == antiStunKeyLabel then antiStunBind = nil
+            elseif activeRebindLabel == killAuraKeyLabel then killAuraBind = nil
+            elseif activeRebindLabel == noClipKeyLabel then noClipBind = nil
+            elseif activeRebindLabel == invisKeyLabel then invisBind = nil
+            elseif activeRebindLabel == walkSpeedKeyLabel then walkSpeedBind = nil
+            elseif activeRebindLabel == flightKeyLabel then flightBind = nil
+            end
+            activeRebindLabel.Text = baseText .. "unbound"
+        else
+            local newKey = input.KeyCode
+            if activeRebindLabel == guiKeyLabel then guiBind = newKey
+            elseif activeRebindLabel == dashKeyLabel then dashBind = newKey
+            elseif activeRebindLabel == unbreakableKeyLabel then unbreakableBind = newKey
+            elseif activeRebindLabel == antiStunKeyLabel then antiStunBind = newKey
+            elseif activeRebindLabel == killAuraKeyLabel then killAuraBind = newKey
+            elseif activeRebindLabel == noClipKeyLabel then noClipBind = newKey
+            elseif activeRebindLabel == invisKeyLabel then invisBind = newKey
+            elseif activeRebindLabel == walkSpeedKeyLabel then walkSpeedBind = newKey
+            elseif activeRebindLabel == flightKeyLabel then flightBind = newKey
+            end
+            activeRebindLabel.Text = baseText .. newKey.Name
+        end
+        rebinding = false
+        activeRebindLabel = nil
+        return
+    end
+    if guiBind and input.KeyCode == guiBind then gui.Enabled = not gui.Enabled end
+    if dashBind and input.KeyCode == dashBind then toggleDash() end
+    if unbreakableBind and input.KeyCode == unbreakableBind then toggleUnbreakable() end
+    if antiStunBind and input.KeyCode == antiStunBind then toggleAntiStun() end
+    if killAuraBind and input.KeyCode == killAuraBind then toggleKillAura() end
+    if noClipBind and input.KeyCode == noClipBind then toggleNoClip() end
+    if invisBind and input.KeyCode == invisBind then toggleInvis() end
+    if walkSpeedBind and input.KeyCode == walkSpeedBind then toggleWalkSpeed() end
+    if flightBind and input.KeyCode == flightBind then toggleFlight() end
+end)
+
+local dragging = false
+local dragStart, startPos
+bar.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = i.Position
+        startPos = frame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(i)
+    if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = i.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+local minimized = false
+local originalSize = frame.Size
+minimizeBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        frame.Size = UDim2.new(0, 280, 0, 32)
+        content.Visible = false
+        minimizeBtn.Text = "+"
+    else
+        frame.Size = originalSize
+        content.Visible = true
+        minimizeBtn.Text = "−"
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    if dashConnection then task.cancel(dashConnection) end
+    if antiStunConnection then task.cancel(antiStunConnection) end
+    if kaConnection then task.cancel(kaConnection) end
+    if noClipConnection then noClipConnection:Disconnect() end
+    if unbreakableConnection then unbreakableConnection:Disconnect() end
+    gui:Destroy()
+end)
